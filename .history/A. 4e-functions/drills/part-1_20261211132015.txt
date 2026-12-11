@@ -1,0 +1,7 @@
+The Strings and what the console returns
+
+upper("web")
+"WEB"
+
+format("%s-%03d", "web", 7)
+join("-", ["kt", "dev", "web"])

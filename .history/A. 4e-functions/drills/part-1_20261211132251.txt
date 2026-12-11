@@ -1,0 +1,21 @@
+The Strings and what the console returns
+
+upper("web")
+"WEB"
+
+format("%s-%03d", "web", 7)
+I made an error on my first try
+"> format("%s-%03d", web, 7)
+╷
+│ Error: Invalid reference
+│ 
+│   on <console-input> line 1:
+│   (source code not available)
+│ 
+│ A reference to a resource type must be followed by at least one
+│ attribute access, specifying the resource name."
+╵
+
+
+
+join("-", ["kt", "dev", "web"])

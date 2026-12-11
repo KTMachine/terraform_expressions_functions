@@ -1,0 +1,70 @@
+The Strings and what the console returns
+
+Strings and Numbers
+
+upper("web")
+"WEB"
+
+format("%s-%03d", "web", 7)
+
+First attempt
+- I made an error on my first try
+"> format("%s-%03d", web, 7)
+╷
+│ Error: Invalid reference
+│ 
+│   on <console-input> line 1:
+│   (source code not available)
+│ 
+│ A reference to a resource type must be followed by at least one
+│ attribute access, specifying the resource name."
+
+Second attempt
+> format("%s-%3d", "web", 7)
+"web-  7"
+What did I do wrong? I forgot the quotations ("") the first time.
+
+
+join("-", ["kt", "dev", "web"])
+
+First attempt
+"kt-dev-web"
+
+> replace("hello world", "o", "0")
+"hell0 w0rld"
+>  
+
+> trimspace(" hi ")
+"hi"
+>  
+
+> substr("terraform", 0, 5)
+"terra"
+
+> length("hello")
+5
+
+> max(3, 9, 2)
+9
+> max(5, 1, 7)
+7
+
+> max([3, 9, 2]..)
+╷
+│ Error: Invalid attribute name
+│ 
+│   on <console-input> line 1:
+│   (source code not available)
+│ 
+│ An attribute name is required after a dot.
+╵
+
+╷
+│ Error: Invalid attribute name
+│ 
+│   on <console-input> line 1:
+│   (source code not available)
+│ 
+│ An attribute name is required after a dot.
+
+AWSTemplateFormatVersion: '2010-09-09'
