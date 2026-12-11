@@ -1,3 +1,0 @@
-upper("web")
-format("%s-%03d", "web", 7)
-join("-", ["kt", "dev", "web"])
