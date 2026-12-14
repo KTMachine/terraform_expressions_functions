@@ -1,0 +1,75 @@
+Network math with cidrsubnet
+cidrsubnet(prefix, newbits, netnum) adds newbits to the mask, then picks subnet number netnum. A /16 plus 8 bits is a /24, and netnum 1 is the second /24.
+
+> cidrsubnet("10.0.0.0/16", 8, 1)
+"10.0.1.0/24"
+
+> cidrsubnet("10.0.0.0/16", 8, 10)
+"10.0.10.0/24"
+
+> cidrsubnet(20.0.0.0/16", 8, 100)
+╷
+│ Error: Invalid number literal
+│ 
+│   on <console-input> line 1:
+│   (source code not available)
+│ 
+│ Failed to recognize the value of this number literal.
+╵
+
+╷
+│ Error: Missing argument separator
+│ 
+│   on <console-input> line 1:
+│   (source code not available)
+│ 
+│ A comma is required to separate each function argument from the next.
+╵
+
+╷
+│ Error: Invalid multi-line string
+│ 
+│   on <console-input> line 1:
+│   (source code not available)
+│ 
+│ Quoted strings may not be split over multiple lines. To produce a
+│ multi-line string, either use the \n escape to represent a newline
+│ character or use the "heredoc" multi-line template syntax.
+╵
+
+> cidrsubnet("20.0.0.0/16", 8, 100)
+"20.0.100.0/24"
+
+> cidrsubnet("10.0.0.0/16", 4, 1)
+"10.0.16.0/20"
+
+> cidrsubnet("192.0.0.0/16", 4, 2)
+"192.0.32.0/20"
+
+> cidrsubnet("10.0.1.0/24", 5)
+╷
+│ Error: Not enough function arguments
+│ 
+│   on <console-input> line 1:
+│   (source code not available)
+│ 
+│ Function "cidrsubnet" expects 3 argument(s). Missing value for
+│ "netnum".
+
+> cidrhost("10.0.1.0/24", 5)
+"10.0.1.5"
+
+> cidrsubnets("10.0.0.0/16", 8, 8, 4)
+tolist([
+  "10.0.0.0/24",
+  "10.0.1.0/24",
+  "10.0.16.0/20",
+])
+
+> [for i in range(3) :
+: cidrsubnet("10.0.0.0/16", 8, i)]
+[
+  "10.0.0.0/24",
+  "10.0.1.0/24",
+  "10.0.2.0/24",
+]
