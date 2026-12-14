@@ -19,3 +19,6 @@ Predict-then-check drills in `terraform console`, then a provider-free config us
 
 - `element(["a", "b", "c"][4])` → *Not enough function arguments*. element takes two arguments: `element(list, index)`.
 - `["a", "b", "c"]{4}` → *Extra characters*. Indexing uses square brackets: `[4]`. Curly braces are for maps/objects.
+
+- `cidrsubnet(20.0.0.0/16", ...)` → *Invalid number literal*. Missing the opening quote, so the CIDR was read as a number. CIDRs are strings.
+- `cidrsubnet("10.0.1.0/24", 5)` → *Not enough function arguments*. cidrsubnet needs 3 (prefix, newbits, netnum). Picking one IP inside a subnet is `cidrhost(prefix, hostnum)`, which takes 2.
