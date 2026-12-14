@@ -1,5 +1,3 @@
-The Strings and what the console returns
-
 Strings and Numbers
 
 upper("web")

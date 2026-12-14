@@ -1,0 +1,164 @@
+Collections
+
+> length(["a", "b", "c"])
+3
+
+> lookup({dev = "t3.micro", prod = "t3.large"}, "stage", "t3.small")
+"t3.small"
+
+> merge({a =1, b = 2,}, {b = 3, c = 4})
+{
+  "a" = 1
+  "b" = 3
+  "c" = 4
+}
+
+> concat(["a"], ["b", "c"])
+[
+  "a",
+  "b",
+  "c",
+]
+
+> concat(["yes"], ["no", "maybe"])
+[
+  "yes",
+  "no",
+  "maybe",
+]
+
+> flatten([["a", "b"], ["c"], []])
+[
+  "a",
+  "b",
+  "c",
+]
+
+> flatten([["Sao Paulo", "Rio"], ["Salvador"], []])
+[
+  "Sao Paulo",
+  "Rio",
+  "Salvador",
+]
+
+> distinct(["a", "b", "a"])
+tolist([
+  "a",
+  "b",
+])
+
+> toset(["b", "a", "b"])
+toset([
+  "a",
+  "b",
+])
+
+Why did distinct and toset do that?
+Both functions remove duplicates. The difference is what type you get back.
+
+distinct() returns a list. It keeps the first copy of each value, in the original order, and drops the later repeats. Your input started with "a", so "a" came first. Run distinct(["b", "a", "b"]) to see it: you get ["b", "a"]. The order you gave is kept.
+
+toset() returns a set. A set has no order, only unique values, so Terraform shows strings sorted alphabetically. That's why "b, a, b" came back as "a, b". The original order is lost.
+
+Why it matters on the exam:
+
+for_each takes a map or a set, never a list. That's why you often see for_each = toset(var.names).
+You can't index a set. toset(["a", "b"])[0] throws an error, while distinct(...)[0] works.
+In short: if you need unique values and order matters, use distinct. If the result is going into for_each, use toset.
+
+> distinct(["Bogota", "Cartagena", "Medellin", "Cali"])
+tolist([
+  "Bogota",
+  "Cartagena",
+  "Medellin",
+  "Cali",
+])
+> toset(["Cartagena", "Bogota", "Cali", "Medellin"])
+toset([
+  "Bogota",
+  "Cali",
+  "Cartagena",
+  "Medellin",
+])
+
+> contains(["dev", "prod"], "qa")
+false
+Why?
+contains(list, value) asks whether that exact value appears in the list. "qa" isn't in ["dev", "prod"], so you get false.
+
+> contains(["Texas", "Steak"], "Steak")
+true
+
+> contains(["Texas", "Steak"], "Michael Jackson")
+false
+
+> contains(["Texas", "Steak"], "steak")
+false
+return false, because matching is case-sensitive.
+
+> element(["a", "b", "c"], 4)
+"b"
+
+> element(["a", "b", "c"][4])
+╷
+│ Error: Not enough function arguments
+│ 
+│   on <console-input> line 1:
+│   (source code not available)
+│ 
+│ Function "element" expects 2 argument(s). Missing value for "index".
+╵
+element() always takes two arguments, the list and then the index.
+
+element() wraps around when the index runs past the end of the list. Count it out: index 0 is a, 1 is b, 2 is c, then it starts over, so 3 is a and 4 is b. In math terms, 4 mod 3 = 1, and index 1 is "b".
+
+
+> ["a", "b", "c"]{4}
+╷
+│ Error: Extra characters after expression
+│ 
+│   on <console-input> line 1:
+│   (source code not available)
+│ 
+│ An expression was successfully parsed, but extra characters were found
+│ after it.
+╵
+
+
+> ["a", "b", "c"][4]
+╷
+│ Error: Invalid index
+│ 
+│   on <console-input> line 1:
+│   (source code not available)
+│ 
+│ The given key does not identify an element in this collection value.
+╵
+
+> index(["a", "b", "c"], "c")
+2
+>  
+
+> keys({b = 2, a = 1})
+[
+  "a",
+  "b",
+]
+
+> values({b = 2, a = 1})
+[
+  1,
+  2,
+]
+
+> zipmap(["a", "b"], [1, 2])
+{
+  "a" = 1
+  "b" = 2
+}
+
+> coalesce("", "fallback")
+"fallback"
+
+> try(tonumber("abc"), 0)
+0
