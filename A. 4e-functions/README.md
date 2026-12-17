@@ -11,8 +11,7 @@ Predict-then-check drills in `terraform console`, then a provider-free config us
 - [Part 2: collections](drills/part-2.txt) ✅
 - [Part 3: cidrsubnet / cidrhost](drills/part-3.txt) ✅
 - [Part 4: conditionals, for, splat, templates](drills/part-4.txt) ✅
-
-- Part 5: config (variables, locals, terraform_data, outputs) ✅
+- [Part 5: config (variables, locals, terraform_data, outputs)](drills/part-5.txt) ✅
 
 ## Part 5: one config, three environments
 
