@@ -12,6 +12,31 @@ Predict-then-check drills in `terraform console`, then a provider-free config us
 - [Part 3: cidrsubnet / cidrhost](drills/part-3.txt) ✅
 - [Part 4: conditionals, for, splat, templates](drills/part-4.txt) ✅
 
+- Part 5: config (variables, locals, terraform_data, outputs) ✅
+
+## Part 5: one config, three environments
+
+Files: `00-variables.tf`, `01-locals.tf`, `02-main.tf`, `03-outputs.tf`. No cloud provider: `terraform_data` is built in, so `init` downloads nothing and apply only writes local state.
+
+| Run | AZs | Instance type | Plan |
+|---|---|---|---|
+| `terraform apply` (dev) | 1a, 1b | t3.micro | 2 to add |
+| `-var env=prod` | 1a, 1b, 1c | t3.large | 1 add, 2 change |
+| `-var env=qa` | – | – | **Fails validation** before any plan |
+| `-var env=stage` | 1a, 1b | t3.small (lookup default) | 2 change, 1 destroy |
+| back to dev, then `destroy` | – | – | 2 destroyed |
+
+What each step showed:
+- **Conditional:** `env == "prod" ? 3 : 2` sets how many AZs. `slice()` trims the list to that count.
+- **for + cidrsubnet:** public subnets are `10.0.0.x/24`, private start at `10.0.10.0/24` (`i + 10`).
+- **lookup default:** `stage` isn't in the map, so it falls back to `t3.small`.
+- **merge:** common tags plus `extra_tags`; changing `env` updates tags in place.
+- **for_each on a map:** going prod → stage destroyed `us-east-1c` "because key is not in for_each map". Removing a key removes that instance.
+- **terraform_data:** a change to `input` is an update in place, not a replace.
+- **validation:** `contains(["dev","stage","prod"], var.env)` stops `qa` at the variable, before planning.
+- **terraform fmt** rewrote 3 of my files. Run it before every commit.
+- `terraform plan -destroy` previews a destroy without doing it.
+
 ## What I got wrong (and the fix)
 - `format("%s-%03d", web, 7)` → *Invalid reference*: bare `web` is read as a resource. Strings need quotes.
 - `%3d` vs `%03d`: without the `0` it pads with spaces (`"web-  7"`); with it, zeros (`"web-007"`).
@@ -21,3 +46,4 @@ Predict-then-check drills in `terraform console`, then a provider-free config us
 - `cidrsubnet(20.0.0.0/16", ...)` → *Invalid number literal*. Missing the opening quote, so the CIDR was read as a number. CIDRs are strings.
 - `cidrsubnet("10.0.1.0/24", 5)` → *Not enough function arguments*. cidrsubnet needs 3 (prefix, newbits, netnum). Picking one IP inside a subnet is `cidrhost(prefix, hostnum)`, which takes 2.
 -  `"prod" = "prod" ? 3 : 1` → *Extra characters*. `=` assigns; comparing takes `==`.
+- Typed a `variable { }` block into `terraform console` → *Extra characters*. The console evaluates expressions only; blocks go in .tf files.

@@ -1,0 +1,34 @@
+From the main TF files in 4e-functions
+
+> local.azs
+tolist([
+  "us-east-1a",
+  "us-east-1b",
+])
+
+> local.common_tags["Env"]
+"dev"
+
+> keys(local.public_subnets)
+[
+  "us-east-1a",
+  "us-east-1b",
+]
+
+> keys(local.private_subnets)
+[
+  "us-east-1a",
+  "us-east-1b",
+]
+
+> terraform_data.subnet["us-east-1a"].output.cidr
+"10.0.0.0/24"
+
+> terraform_data.subnet["us-east-1b"].output.cidr
+"10.0.1.0/24"
+
+> [for k, v in local.private_subnets : "${k}=${v}"]
+[
+  "us-east-1a=10.0.10.0/24",
+  "us-east-1b=10.0.11.0/24",
+]
