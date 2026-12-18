@@ -1,0 +1,8 @@
+#!/bin/bash
+echo "Booting ${name}"
+%{ for p in ports ~}
+echo "allow tcp/${p}"
+%{ endfor ~}
+%{ if env == "prod" ~}
+echo "prod hardening on"
+%{ endif ~}

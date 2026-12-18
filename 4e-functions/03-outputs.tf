@@ -15,3 +15,11 @@ output "gateway_ips" {
 output "tags_json" {
   value = jsonencode(local.common_tags)
 }
+
+output "user_data" {
+  value = templatefile("${path.module}/templates/user_data.sh.tftpl", {
+    name  = local.name_prefix
+    ports = var.ingress_ports
+    env   = var.env
+  })
+}
