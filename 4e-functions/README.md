@@ -3,7 +3,7 @@
 Predict-then-check drills in `terraform console`, then a provider-free config using locals, for expressions, cidrsubnet, lookup and merge.
 
 ## Run it
-    cd "A. 4e-functions"
+    cd "4e-functions"
     terraform console < drills/part-1.txt
 
 ## Drills
@@ -12,6 +12,7 @@ Predict-then-check drills in `terraform console`, then a provider-free config us
 - [Part 3: cidrsubnet / cidrhost](drills/part-3.txt) ✅
 - [Part 4: conditionals, for, splat, templates](drills/part-4.txt) ✅
 - [Part 5: config (variables, locals, terraform_data, outputs)](drills/part-5.txt) ✅
+- [Part 6: templatefile](templates/user_data.sh.tftpl) ✅
 
 ## Part 5: one config, three environments
 
@@ -35,6 +36,13 @@ What each step showed:
 - **validation:** `contains(["dev","stage","prod"], var.env)` stops `qa` at the variable, before planning.
 - **terraform fmt** rewrote 3 of my files. Run it before every commit.
 - `terraform plan -destroy` previews a destroy without doing it.
+
+## Part 6: templatefile and directives
+`templates/user_data.sh.tftpl` is rendered by `templatefile("${path.module}/templates/...", { name, ports, env })`.
+- `%{ for p in ports ~}` loops over the list; `~` strips the newline so there are no blank lines.
+- `%{ if env == "prod" ~}` adds a line only in prod, so dev output has no hardening line.
+- `terraform output -raw user_data` prints the script as plain text (no quotes or EOT markers).
+- Real use: `user_data = base64encode(templatefile(...))` in an EC2 launch template.
 
 ## What I got wrong (and the fix)
 - `format("%s-%03d", web, 7)` → *Invalid reference*: bare `web` is read as a resource. Strings need quotes.
