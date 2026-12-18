@@ -13,6 +13,7 @@ Predict-then-check drills in `terraform console`, then a provider-free config us
 - [Part 4: conditionals, for, splat, templates](drills/part-4.txt) ✅
 - [Part 5: config (variables, locals, terraform_data, outputs)](drills/part-5.txt) ✅
 - [Part 6: templatefile](templates/user_data.sh.tftpl) ✅
+- [Part 7: dynamic blocks](dynamics/) ✅
 
 ## Part 5: one config, three environments
 
@@ -43,6 +44,16 @@ What each step showed:
 - `%{ if env == "prod" ~}` adds a line only in prod, so dev output has no hardening line.
 - `terraform output -raw user_data` prints the script as plain text (no quotes or EOT markers).
 - Real use: `user_data = base64encode(templatefile(...))` in an EC2 launch template.
+
+## Part 7: dynamic blocks (plan only, nothing created)
+`dynamics/main.tf` builds one security group whose `ingress` blocks come from `var.rules` (a list of objects).
+- `terraform init` installed hashicorp/aws v6.75.0 and created `.terraform.lock.hcl` (committed; `.terraform/` is ignored).
+- **Plan 1:** `for_each = var.rules` → 3 ingress rules (22 from 203.0.113.0/24, 80 and 443 from anywhere).
+- **iterator:** `iterator = rule` renames `ingress.value` to `rule.value`. The plan doesn't change.
+- **Filter:** `for_each = [for r in var.rules : r if r.port != 22]` → 2 rules; SSH is gone.
+- Inside `content`, use `<label>.value` (or the iterator name), never `each.value`.
+- The plan lists rules as 80, 443, 22, not the order I wrote them. `ingress` is a set, so order doesn't matter.
+- Only `plan` was run: no apply, no cost. AWS credentials were still needed to configure the provider.
 
 ## What I got wrong (and the fix)
 - `format("%s-%03d", web, 7)` → *Invalid reference*: bare `web` is read as a resource. Strings need quotes.
