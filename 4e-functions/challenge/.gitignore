@@ -1,0 +1,7 @@
+.history/
+
+.terraform/
+
+*.tfstate*
+
+.DS_Store/
