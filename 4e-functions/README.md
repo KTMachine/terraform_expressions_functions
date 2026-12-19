@@ -14,6 +14,7 @@ Predict-then-check drills in `terraform console`, then a provider-free config us
 - [Part 5: config (variables, locals, terraform_data, outputs)](drills/part-5.txt) ✅
 - [Part 6: templatefile](templates/user_data.sh.tftpl) ✅
 - [Part 7: dynamic blocks](dynamics/) ✅
+- [Part 8: challenge](challenge/) ✅
 
 ## Part 5: one config, three environments
 
@@ -54,6 +55,12 @@ What each step showed:
 - Inside `content`, use `<label>.value` (or the iterator name), never `each.value`.
 - The plan lists rules as 80, 443, 22, not the order I wrote them. `ingress` is a set, so order doesn't matter.
 - Only `plan` was run: no apply, no cost. AWS credentials were still needed to configure the provider.
+
+## Part 8: challenge (written without the solution)
+- **merge + for:** `all_subnets` merges two for-expression maps with prefixed keys (`pub-us-east-1a`, `priv-us-east-1a`) → 6 `terraform_data` instances from one `for_each`.
+- **sort(distinct(values(...))):** every CIDR, unique and sorted. Gotcha: `sort()` is lexical, so `10.0.10.0/24` lands before `10.0.2.0/24`.
+- **length + interpolation:** `"${length(var.ingress_ports)} ports open"` → `"3 ports open"`.
+- Workflow: init → fmt (fixed 02-locals.tf) → validate → plan (6 to add) → apply → destroy.
 
 ## What I got wrong (and the fix)
 - `format("%s-%03d", web, 7)` → *Invalid reference*: bare `web` is read as a resource. Strings need quotes.
